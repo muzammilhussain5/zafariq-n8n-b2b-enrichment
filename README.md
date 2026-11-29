@@ -1,7 +1,6 @@
 # ZafarIQ — B2B Domain & Email Enrichment Workflow for n8n
 
-Enrich a list of B2B company domains inside **n8n** in ~4 seconds (~$5.00 per 1,000 domains, no $299/mo subscription required) using the **[ZafarIQ Apify Actor](https://apify.com/muzammilhussain5/b2b-domain-lead-enricher)**.
-
+Enrich a list of B2B company domains inside **n8n** in around 4 seconds (approx. **$5.00 per 1,000 domains**, no $299/mo subscription required) using the **[ZafarIQ Apify Actor](https://apify.com/muzammilhussain5/b2b-domain-lead-enricher)**.
 ## What This Workflow Does
 
 1. **Reads Company Domains:** Starts with a domain array (easily swap with Google Sheets, HubSpot, Airtable, or a Webhook).
