@@ -1,6 +1,53 @@
 {
-  "name": "ZafarIQ — B2B Domain & Email Enrichment Pipeline (Apify)",
+  "name": "ZafarIQ — Bulk B2B Domain & Email Enrichment Pipeline",
   "nodes": [
+    {
+      "parameters": {
+        "content": "### How it works\nThis workflow helps B2B sales, outbound, SEO, and RevOps teams bulk-enrich raw company domains in a single automated run. Given a list of domains (from a manual batch, webhook, or Google Sheet), it calls the ZafarIQ Apify Actor to extract each company's tech stack and CMS, active ad pixels (Google Ads, Meta Pixel, LinkedIn Insight Tag, TikTok Pixel, GA4, GTM), live DNS email provider and DMARC status, public business emails, and AI/SEO readiness (`/llms.txt` and `JSON-LD`). It then filters high-intent prospects with a Lead Score of 70 or higher and outputs clean, CRM-ready fields plus a signal-based cold email hook. Dead or parked domains are skipped automatically.\n\n### Setup\n1. Create a free [Apify account](https://apify.com) (includes $5/month in free usage credits) and copy your Personal API Token from **Settings → API & Integrations**.\n2. In n8n, create a new **Header Auth** credential:\n   - **Name:** `Authorization`\n   - **Value:** `Bearer YOUR_APIFY_API_TOKEN`\n3. Open the **Enrich Domains via ZafarIQ** node and select your new Header Auth credential.\n4. Replace the sample domains in **Input B2B Domains** with your own list (or swap in a Google Sheets / Webhook trigger) and click **Test workflow**.\n\n### Customization\nAdjust the **Lead Score** threshold in **Filter High-Intent Leads** (default is `70`) to match your ICP. Connect **Format CRM & Cold Outreach Row** directly to Google Sheets, HubSpot, Airtable, Clay, or Instantly.",
+        "height": 580,
+        "width": 420
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000010",
+      "name": "Workflow Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Input & Bulk Domain Enrichment\nLoads target B2B domains and runs a single bulk request to extract tech stack, active ad pixels, live DNS/DMARC records, public emails, and AI readiness scores.",
+        "height": 360,
+        "width": 700,
+        "color": 7
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000011",
+      "name": "Step 1 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Qualify & Format High-Intent Leads\nFilters out low-score or dead domains (keeping Lead Score 70+) and maps clean fields plus cold email hooks ready for Sheets or CRM export.",
+        "height": 360,
+        "width": 520,
+        "color": 7
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000012",
+      "name": "Step 2 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        920,
+        120
+      ]
+    },
     {
       "parameters": {},
       "id": "a1b2c3d4-0001-4000-8000-000000000001",
@@ -9,7 +56,7 @@
       "typeVersion": 1,
       "position": [
         240,
-        300
+        320
       ]
     },
     {
@@ -32,26 +79,15 @@
       "typeVersion": 3.4,
       "position": [
         460,
-        300
+        320
       ]
     },
     {
       "parameters": {
         "method": "POST",
         "url": "https://api.apify.com/v2/acts/muzammilhussain5~b2b-domain-lead-enricher/run-sync-get-dataset-items",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Authorization",
-              "value": "Bearer YOUR_APIFY_API_TOKEN"
-            },
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            }
-          ]
-        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ domains: $json.domains }) }}",
@@ -60,13 +96,18 @@
         }
       },
       "id": "a1b2c3d4-0003-4000-8000-000000000003",
-      "name": "ZafarIQ — Enrich Domains (Apify)",
+      "name": "Enrich Domains via ZafarIQ",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         700,
-        300
-      ]
+        320
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Apify API Token (Header Auth)"
+        }
+      }
     },
     {
       "parameters": {
@@ -96,8 +137,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        940,
-        300
+        980,
+        320
       ]
     },
     {
@@ -173,8 +214,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1180,
-        220
+        1240,
+        300
       ]
     }
   ],
@@ -194,14 +235,14 @@
       "main": [
         [
           {
-            "node": "ZafarIQ — Enrich Domains (Apify)",
+            "node": "Enrich Domains via ZafarIQ",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "ZafarIQ — Enrich Domains (Apify)": {
+    "Enrich Domains via ZafarIQ": {
       "main": [
         [
           {
