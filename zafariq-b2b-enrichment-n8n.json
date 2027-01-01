@@ -3,22 +3,22 @@
   "nodes": [
     {
       "parameters": {
-        "content": "### How it works\nThis workflow helps B2B sales, outbound, SEO, and RevOps teams bulk-enrich raw company domains in a single automated run. Given a list of domains (from a manual batch, webhook, or Google Sheet), it calls the ZafarIQ Apify Actor to extract each company's tech stack and CMS, active ad pixels (Google Ads, Meta Pixel, LinkedIn Insight Tag, TikTok Pixel, GA4, GTM), live DNS email provider and DMARC status, public business emails, and AI/SEO readiness (`/llms.txt` and `JSON-LD`). It then filters high-intent prospects with a Lead Score of 70 or higher and outputs clean, CRM-ready fields plus a signal-based cold email hook. Dead or parked domains are skipped automatically.\n\n### Setup\n1. Create a free [Apify account](https://apify.com) (includes $5/month in free usage credits) and copy your Personal API Token from **Settings → API & Integrations**.\n2. In n8n, create a new **Header Auth** credential:\n   - **Name:** `Authorization`\n   - **Value:** `Bearer YOUR_APIFY_API_TOKEN`\n3. Open the **Enrich Domains via ZafarIQ** node and select your new Header Auth credential.\n4. Replace the sample domains in **Input B2B Domains** with your own list (or swap in a Google Sheets / Webhook trigger) and click **Test workflow**.\n\n### Customization\nAdjust the **Lead Score** threshold in **Filter High-Intent Leads** (default is `70`) to match your ICP. Connect **Format CRM & Cold Outreach Row** directly to Google Sheets, HubSpot, Airtable, Clay, or Instantly.",
-        "height": 580,
-        "width": 420
+        "content": "### How it works\nThis workflow helps B2B sales, outbound, SEO, and RevOps teams bulk-enrich raw company domains in a single automated run. Given a list of domains (from a manual batch, webhook, or Google Sheet), it calls the ZafarIQ Apify Actor to extract each company's tech stack and CMS, active ad pixels (Google Ads, Meta Pixel, LinkedIn Insight Tag, TikTok Pixel, GA4, GTM), live DNS email provider and DMARC status, public business emails, and SEO/AI readiness (`JSON-LD` and `/llms.txt`). It then filters high-intent prospects with a Lead Score of 70 or higher and outputs clean, CRM-ready fields plus a signal-based cold email hook. Dead or parked domains are skipped automatically.\n\n### Setup\n1. Create an [Apify account](https://apify.com/muzammilhussain5/b2b-domain-lead-enricher) and copy your Personal API Token from **Settings → API & Integrations**.\n   - *Free plan:* test pre-filled demo domains freely and up to **25 custom domains lifetime**. Paid plans unlock up to **1,000 domains per run** ($2.90/1K, from $2.00/1K on Business).\n2. In n8n, create a new **Header Auth** credential:\n   - **Name:** `Authorization`\n   - **Value:** `Bearer YOUR_APIFY_API_TOKEN`\n3. Open the **Enrich Domains via ZafarIQ** node and select your new Header Auth credential.\n4. Replace the sample domains in **Input B2B Domains** with your own list (or swap in a Google Sheets / Webhook trigger) and click **Test workflow**.\n\n### Customization\nAdjust the **Lead Score** threshold in **Filter High-Intent Leads** (default is `70`) to match your ICP. Connect **Format CRM & Cold Outreach Row** directly to Google Sheets, HubSpot, Airtable, Clay, or Instantly.",
+        "height": 620,
+        "width": 440
       },
       "id": "a1b2c3d4-0000-4000-8000-000000000010",
       "name": "Workflow Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -280,
-        120
+        -300,
+        100
       ]
     },
     {
       "parameters": {
-        "content": "## 1. Input & Bulk Domain Enrichment\nLoads target B2B domains and runs a single bulk request to extract tech stack, active ad pixels, live DNS/DMARC records, public emails, and AI readiness scores.",
+        "content": "## 1. Input & Bulk Domain Enrichment\nLoads target B2B domains and runs a single bulk request (`startUrls`) to extract tech stack, active ad pixels, live DNS/DMARC records, public emails, and SEO/AI readiness scores.",
         "height": 360,
         "width": 700,
         "color": 7
@@ -66,7 +66,7 @@
             {
               "id": "domain-list-1",
               "name": "domains",
-              "value": "=[\"ahrefs.com\", \"webflow.com\", \"allbirds.com\", \"hubspot.com\"]",
+              "value": "=[\"ahrefs.com\", \"webflow.com\", \"posthog.com\", \"hubspot.com\"]",
               "type": "array"
             }
           ]
@@ -90,7 +90,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ domains: $json.domains }) }}",
+        "jsonBody": "={{ JSON.stringify({ startUrls: $json.domains }) }}",
         "options": {
           "timeout": 300000
         }
