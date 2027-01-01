@@ -1,0 +1,293 @@
+{
+  "name": "ZafarIQ — Shopify Store Lead Qualifier (Ads, Klaviyo & DMARC)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### How it works\nThis workflow helps e-commerce, paid-ads, and Klaviyo/retention agencies qualify raw Shopify store domains in one bulk run. It calls the ZafarIQ Apify Actor (`startUrls`) to detect Shopify, Klaviyo, payment tools, active ad pixels (Google Ads, Meta, TikTok, GA4, GTM), MX-verified email providers, DMARC status, and public emails. It filters for live Shopify stores scoring 60+, tags the best outreach angle (`No Klaviyo Detected`, `Missing TikTok/Meta Pixel`, `Weak DMARC`, or `Full Stack Prospect`), and outputs CRM-ready rows with a signal-based cold email hook.\n\n### Setup\n1. Create an [Apify account](https://apify.com/muzammilhussain5/b2b-domain-lead-enricher) and copy your Personal API Token from **Settings → API & Integrations**.\n   - *Free plan:* test pre-filled demo domains freely and up to **25 custom domains lifetime**. Paid plans unlock up to **1,000 domains per run** ($2.90/1K, from $2.00/1K on Business). Dead/unreachable domains cost **$0**.\n2. In n8n, create a new **Header Auth** credential:\n   - **Name:** `Authorization`\n   - **Value:** `Bearer YOUR_APIFY_API_TOKEN`\n3. Select that credential in **Enrich Stores via ZafarIQ**.\n4. Replace the sample domains in **Input Store Domains** (or connect a Google Sheets / Webhook trigger) and click **Test workflow**.\n\n### Customization\nSwap **Input Store Domains** for Google Sheets (Get Rows) and attach Google Sheets (Append Row), HubSpot, Airtable, or Instantly after **Format Shopify Outreach Row**.",
+        "height": 640,
+        "width": 440
+      },
+      "id": "sh100001-0000-4000-8000-000000000001",
+      "name": "Workflow Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Input & Bulk Store Enrichment\nEnriches store domains in one request to extract CMS/ecommerce stack, Klaviyo/Stripe, ad pixels, DNS/DMARC records, emails, and lead scores.",
+        "height": 340,
+        "width": 700,
+        "color": 7
+      },
+      "id": "sh100001-0000-4000-8000-000000000002",
+      "name": "Step 1 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Filter Shopify & Tag Outreach Angle\nKeeps only live Shopify stores (Lead Score >= 60), assigns the highest-value agency pitch angle, and formats CRM/outreach columns.",
+        "height": 340,
+        "width": 560,
+        "color": 7
+      },
+      "id": "sh100001-0000-4000-8000-000000000003",
+      "name": "Step 2 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        920,
+        120
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "sh100001-0001-4000-8000-000000000001",
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "shopify-domains-1",
+              "name": "domains",
+              "value": "=[\"gymshark.com\", \"bombas.com\", \"brooklinen.com\", \"ridge.com\"]",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "sh100001-0002-4000-8000-000000000002",
+      "name": "Input Store Domains",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/muzammilhussain5~b2b-domain-lead-enricher/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ startUrls: $json.domains }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "sh100001-0003-4000-8000-000000000003",
+      "name": "Enrich Stores via ZafarIQ",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Apify API Token (Header Auth)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-status",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "success",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-shopify",
+              "leftValue": "={{ $json.techStackSummary || '' }}",
+              "rightValue": "Shopify",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "cond-score",
+              "leftValue": "={{ $json.leadScore }}",
+              "rightValue": 60,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "sh100001-0004-4000-8000-000000000004",
+      "name": "Filter Qualified Shopify Stores",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        980,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "out-domain",
+              "name": "domain",
+              "value": "={{ $json.domain }}",
+              "type": "string"
+            },
+            {
+              "id": "out-angle",
+              "name": "outreachAngle",
+              "value": "={{ !($json.techStackSummary || '').includes('Klaviyo') ? 'No Klaviyo Detected (Retention Pitch)' : (!($json.adPixelsSummary || '').includes('TikTok') ? 'Missing TikTok Pixel (Paid Ads Pitch)' : (($json.dmarcStatus === 'Missing' || $json.dmarcStatus === 'Monitor Only (none)') ? 'Weak DMARC (Deliverability Pitch)' : 'Full Stack Scaling Store')) }}",
+              "type": "string"
+            },
+            {
+              "id": "out-score",
+              "name": "leadScore",
+              "value": "={{ $json.leadScore }}",
+              "type": "number"
+            },
+            {
+              "id": "out-email",
+              "name": "primaryEmail",
+              "value": "={{ $json.primaryEmail }}",
+              "type": "string"
+            },
+            {
+              "id": "out-provider",
+              "name": "emailProvider",
+              "value": "={{ $json.emailProvider }}",
+              "type": "string"
+            },
+            {
+              "id": "out-stack",
+              "name": "techStackSummary",
+              "value": "={{ $json.techStackSummary }}",
+              "type": "string"
+            },
+            {
+              "id": "out-pixels",
+              "name": "adPixelsSummary",
+              "value": "={{ $json.adPixelsSummary }}",
+              "type": "string"
+            },
+            {
+              "id": "out-dmarc",
+              "name": "dmarcStatus",
+              "value": "={{ $json.dmarcStatus }}",
+              "type": "string"
+            },
+            {
+              "id": "out-tags",
+              "name": "opportunityTags",
+              "value": "={{ $json.opportunityTags }}",
+              "type": "string"
+            },
+            {
+              "id": "out-hook",
+              "name": "coldEmailHook",
+              "value": "={{ $json.coldEmailHook }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "sh100001-0005-4000-8000-000000000005",
+      "name": "Format Shopify Outreach Row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1260,
+        280
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking 'Test workflow'": {
+      "main": [
+        [
+          {
+            "node": "Input Store Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Input Store Domains": {
+      "main": [
+        [
+          {
+            "node": "Enrich Stores via ZafarIQ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich Stores via ZafarIQ": {
+      "main": [
+        [
+          {
+            "node": "Filter Qualified Shopify Stores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Qualified Shopify Stores": {
+      "main": [
+        [
+          {
+            "node": "Format Shopify Outreach Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
