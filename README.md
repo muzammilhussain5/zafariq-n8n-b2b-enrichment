@@ -3,7 +3,9 @@
 Enrich a list of B2B company domains in seconds (**$2.90 per 1,000 live domains**, from **$2.00/1K** on Business plan — dead, parked, or unreachable domains cost **$0**) using the [ZafarIQ Apify Actor](https://apify.com/muzammilhussain5/b2b-domain-lead-enricher).
 
 > 🎥 **Live Walkthrough:** [Watch ZafarIQ + n8n Automated Outreach Demo](https://youtu.be/9IdFdMhvbIQ)  
-> 🌐 **Live on n8n.io:** [Template #23955 — Enrich and Score B2B Domains](https://n8n.io/workflows/23955-enrich-and-score-b2b-domains-for-crm-outreach-with-apify-zafariq/)
+> 🌐 **Live on n8n.io:** [Template #23955 — Enrich and Score B2B Domains](https://n8n.io/workflows/23955-enrich-and-score-b2b-domains-for-crm-outreach-with-apify-zafariq/)  
+> 🤖 **Live on Glama MCP (Grade A — 4.1/5.0 TDQS):** [ZafarIQ MCP Server](https://glama.ai/mcp/servers/muzammilhussain5/zafariq-mcp-server) ([GitHub Repo](https://github.com/muzammilhussain5/zafariq-mcp-server))  
+> 📮 **Postman Public Workspace:** [ZafarIQ API Collection](https://www.postman.com/hussainmuzammil150-6458732/muzammil-hussain-s-workspace/overview)
 
 ---
 
