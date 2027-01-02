@@ -66,7 +66,7 @@
             {
               "id": "shopify-domains-1",
               "name": "domains",
-              "value": "=[\"gymshark.com\", \"bombas.com\", \"brooklinen.com\", \"ridge.com\"]",
+              "value": "={{ [\"ridge.com\", \"glossier.com\"] }}",
               "type": "array"
             }
           ]
@@ -107,7 +107,10 @@
         "httpHeaderAuth": {
           "name": "Apify API Token (Header Auth)"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
     },
     {
       "parameters": {
